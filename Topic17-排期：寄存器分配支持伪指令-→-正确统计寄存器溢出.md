@@ -180,7 +180,7 @@ CNN 无环、前向分支，保守下仍是 0，所以**达标 cnn.onnx 不必�
 | **P0-B** 发射修复 | label→`name:`、bnez/j→target 进 operand；`RISCVAEncoder` 回归 | bnez, j, label | 1 天 | linear 产物可汇编 | ✅ 已完成：label 和分支 target 已按真实 operand 发射；伪指令可经 `RISCVAEncoder` 展开并编码。 |
 | **P0-C** 单元测试 | `test_regalloc_pseudo.py` 每指令 1 case + `_expand_pseudo` 压力一致性校验 | 5 伪 + jalr | 1 天 | 测试绿 | ✅ 已完成：原有 48 个伪指令测试覆盖分配、展开、编码与 TinyFive 执行；新增 9-case benchmark，覆盖 Machine IR 的 `mv/li/max/bnez/j/call/label` 与 Encoder 的 `nop/ret`。相关测试 117 项、完整测试 737 项均通过。 |
 | **P0-D** 端到端 | `bench_cnn.py` `_validate_asm` 换真实汇编；spill 断言接 4.6 | 全部 | 0.5 天 | benchmark 达标 | ✅ 已完成：真实 `RISCVAEncoder` 与 `RV32Emulator` 均为硬性有效性条件；已修复 RV32 高位整数 `sw/lw` 位模式处理。30 次 benchmark 实测 CNN peak=11、19 寄存器、spill/reload=0、模拟器 PASS。 |
-| **P1-A** 块切分 | 按 terminator+label 切基本块，live-in/live-out 携带 | beq/bne/bllt/bge/jal/call/ret | 1.5 天 | 通用溢出正确性 | ↗️ 本轮不处理：CFG 集成不属于当前工作范围；伪指令测试与 benchmark 不依赖其合入。统一 CFG API 与后续适配继续由 Issue #58/对应 PR 负责。 |
+| **P1-A** 块切分 | 按 terminator+label 切基本块，live-in/live-out 携带 | beq/bne/bllt/bge/jal/call/ret | 1.5 天 | 通用溢出正确性 | ↗️ 伪指令测试与 benchmark 不依赖其合入。统一 CFG API 与后续适配继续由 Issue #58/对应 PR 负责。 |
 | **P1-B** greedy 修复 | `_assign_reg` 补 reload 发射（或声明其计数不可用） | greedy | 1 天 | 两分配器对齐 | ✅ 已完成：greedy eviction 后会清理旧映射，并在后续 use 前 reload；CNN 在统一 19 寄存器银行下为 0 spill。 |
 
 **P0 合计 ≈ 4 天**（达到目标：benchmark 编译 cnn.onnx + 正确统计溢出 = 0）。
